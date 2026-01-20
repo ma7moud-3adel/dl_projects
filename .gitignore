@@ -1,5 +1,17 @@
+# virtual environment
 venv/
+.env/
+
+# python cache
 __pycache__/
 *.pyc
-datasets/plant_village/*
-*.ipynb_checkpoints
+
+# datasets
+datasets/
+data/
+
+# notebooks checkpoints
+.ipynb_checkpoints/
+
+# OS
+.DS_Store
