@@ -1,9 +1,14 @@
 import torch
-import torch.nn as nn
 from utils.metrics import accuracy
 
 
-def train_one_epoch(model, loader, optimizer, loss_fn, device):
+def _flatten(images, flatten: bool):
+    if flatten:
+        return images.view(images.size(0), -1)
+    return images
+
+
+def train(model, loader, optimizer, loss_fn, device, flatten: bool = False):
     model.train()
 
     total_loss = 0
@@ -12,6 +17,8 @@ def train_one_epoch(model, loader, optimizer, loss_fn, device):
     for images, labels in loader:
         images = images.to(device)
         labels = labels.to(device)
+
+        images = _flatten(images, flatten)
 
         optimizer.zero_grad()
 
@@ -27,7 +34,7 @@ def train_one_epoch(model, loader, optimizer, loss_fn, device):
     return total_loss / len(loader), total_acc / len(loader)
 
 
-def validate(model, loader, loss_fn, device):
+def validate(model, loader, loss_fn, device, flatten: bool = False):
     model.eval()
 
     total_loss = 0
@@ -37,6 +44,8 @@ def validate(model, loader, loss_fn, device):
         for images, labels in loader:
             images = images.to(device)
             labels = labels.to(device)
+
+            images = _flatten(images, flatten)
 
             outputs = model(images)
             loss = loss_fn(outputs, labels)

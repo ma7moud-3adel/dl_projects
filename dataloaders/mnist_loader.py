@@ -7,10 +7,12 @@ def get_mnist_dataloaders(
     data_dir="datasets/mnist",
     batch_size=64,
     val_split=0.1,
-    num_workers=2
+    num_workers=2,
+    seed=42
 ):
     """
     Returns train, val, test dataloaders for MNIST
+    - seed: makes train/val split reproducible across runs
     """
 
     transform = transforms.Compose([
@@ -38,8 +40,10 @@ def get_mnist_dataloaders(
     val_size = int(len(full_train_dataset) * val_split)
     train_size = len(full_train_dataset) - val_size
 
+    g = torch.Generator().manual_seed(seed)
     train_dataset, val_dataset = random_split(
-        full_train_dataset, [train_size, val_size]
+        full_train_dataset, [train_size, val_size],
+        generator=g
     )
 
     train_loader = DataLoader(

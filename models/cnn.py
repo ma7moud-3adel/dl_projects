@@ -1,10 +1,9 @@
 import torch
 import torch.nn as nn
 
-
 class CNNNet(nn.Module):
     def __init__(self, in_channels, num_classes):
-        super(CNNNet, self).__init__()
+        super().__init__()
 
         self.features = nn.Sequential(
             nn.Conv2d(in_channels, 32, kernel_size=3, padding=1),
@@ -16,15 +15,20 @@ class CNNNet(nn.Module):
             nn.MaxPool2d(2)
         )
 
-        self.classifier = nn.Sequential(
-            nn.Flatten(),
-            nn.Linear(64 * 56 * 56, 256),
-            nn.ReLU(),
-            nn.Linear(256, num_classes)
-        )
+        self.flatten = nn.Flatten()
+        self.classifier = None
+        self.num_classes = num_classes
 
     def forward(self, x):
         x = self.features(x)
+        x = self.flatten(x)
+
+        # build classifier dynamically based on actual feature size
+        if self.classifier is None:
+            self.classifier = nn.Linear(
+                x.shape[1], self.num_classes
+            ).to(x.device)
+
         return self.classifier(x)
 
 if __name__ == "__main__":
